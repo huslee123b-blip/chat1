@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Chat</title>
+<style>
+body{font-family:Arial;background:#eee;display:flex;justify-content:center;align-items:center;height:100vh}
+.chat{width:320px;background:#fff;border-radius:10px;display:flex;flex-direction:column}
+.header{padding:10px;background:#4caf50;color:white}
+.msgs{flex:1;padding:10px;overflow-y:auto}
+.msg{margin-bottom:5px}
+.me{color:blue}
+input{padding:10px;border:none;border-top:1px solid #ccc}
+button{padding:10px;border:none;background:#4caf50;color:white}
+</style>
+</head>
+<body>
+
+<div class="chat">
+  <div class="header" id="title"></div>
+  <div class="msgs" id="msgs"></div>
+  <input id="text" placeholder="Message бич..." />
+  <button onclick="send()">Send</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+const other = new URLSearchParams(location.search).get("user");
+const me = localStorage.getItem("username");
+title.innerText = other;
+
+var firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_APP.firebaseapp.com",
+  databaseURL: "https://YOUR_APP.firebaseio.com",
+  projectId: "YOUR_APP"
+};
+firebase.initializeApp(firebaseConfig);
+
+const room = [me, other].sort().join("_");
+const db = firebase.database().ref("chats/"+room);
+
+function send(){
+  if(text.value==="") return;
+  db.push({name:me,text:text.value});
+  text.value="";
+}
+
+db.on("child_added", s=>{
+  let m=s.val();
+  let d=document.createElement("div");
+  d.className="msg"+(m.name===me?" me":"");
+  d.innerHTML=`<b>${m.name}:</b> ${m.text}`;
+  msgs.appendChild(d);
+});
+</script>
+
+</body>
+</html>
